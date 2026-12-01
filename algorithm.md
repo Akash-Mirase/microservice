@@ -14,6 +14,31 @@ Algorithm
 11. Display the final room states and actions performed.
 12. Stop.
 
+rooms = {"A": "Dirty", "B": "Dirty"}
+location = "A"
+
+while "Dirty" in rooms.values():
+
+    print("Current Location:", location)
+    print("Room Status:", rooms[location])
+
+    if rooms[location] == "Dirty":
+        print("Action: SUCK")
+        rooms[location] = "Clean"
+
+    elif location == "A":
+        print("Action: Move Right")
+        location = "B"
+
+    else:
+        print("Action: Move Left")
+        location = "A"
+
+    print("Environment:", rooms)
+    print()
+
+print("All rooms are clean!")
+
 Practical 2: Breadth-First Search (BFS) and Depth-First Search (DFS)
 Aim: To implement BFS and DFS for graph traversal.
 A. BFS Algorithm
@@ -43,6 +68,48 @@ B. DFS Algorithm
 6. Repeat until the stack is empty.
 7. Stop.
 
+from collections import deque
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': [],
+    'F': []
+}
+
+# Breadth-First Search
+def bfs(graph, start):
+    visited = {start}
+    queue = deque([start])
+
+    while queue:
+        node = queue.popleft()
+        print(node, end=" ")
+
+        for neighbour in graph[node]:
+            if neighbour not in visited:
+                visited.add(neighbour)
+                queue.append(neighbour)
+
+
+# Depth-First Search
+def dfs(graph, node, visited):
+    if node not in visited:
+        print(node, end=" ")
+        visited.add(node)
+
+        for neighbour in graph[node]:
+            dfs(graph, neighbour, visited)
+
+
+print("BFS Traversal:")
+bfs(graph, 'A')
+
+print("\nDFS Traversal:")
+dfs(graph, 'A', set())
+
 Practical 3: Uniform Cost Search (UCS)
 Aim: To implement UCS for finding the least-cost path between the source and destination.
 Algorithm
@@ -66,6 +133,51 @@ new\_cost = current\_cost + edge\_cost
 8. Repeat until the goal is reached or the queue becomes empty.
 9. Display the least-cost path and total cost.
 10. Stop.
+
+import heapq
+
+graph = {
+    'A': [('B', 1), ('C', 4)],
+    'B': [('C', 2), ('D', 5)],
+    'C': [('D', 1)],
+    'D': []
+}
+
+def ucs(graph, start, goal):
+
+    queue = [(0, start, [start])]
+    visited = set()
+
+    while queue:
+
+        cost, node, path = heapq.heappop(queue)
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+
+        if node == goal:
+            return cost, path
+
+        for neighbour, weight in graph[node]:
+
+            if neighbour not in visited:
+
+                heapq.heappush(
+                    queue,
+                    (cost + weight,
+                     neighbour,
+                     path + [neighbour])
+                )
+
+    return None, []
+
+
+cost, path = ucs(graph, 'A', 'D')
+
+print("Shortest Path:", " -> ".join(path))
+print("Minimum Cost:", cost)
 
 Practical 4: Greedy Best-First Search and A* Search
 Aim: To implement Greedy Best-First Search and A* for pathfinding.
@@ -115,6 +227,101 @@ f(neighbour)=g(neighbour)+h(neighbour)
 12. Display the shortest path and total cost.
 13. Stop.
 
+import heapq
+
+graph = {
+    'A': [('B', 1), ('C', 4)],
+    'B': [('C', 2), ('D', 5)],
+    'C': [('D', 1)],
+    'D': []
+}
+
+h = {
+    'A': 4,
+    'B': 3,
+    'C': 1,
+    'D': 0
+}
+
+
+# Greedy Best-First Search
+def greedy(start, goal):
+
+    queue = [(h[start], 0, start, [start])]
+    visited = set()
+
+    while queue:
+
+        heuristic, cost, node, path = heapq.heappop(queue)
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+
+        if node == goal:
+            return cost, path
+
+        for neighbour, weight in graph[node]:
+
+            if neighbour not in visited:
+
+                heapq.heappush(
+                    queue,
+                    (h[neighbour],
+                     cost + weight,
+                     neighbour,
+                     path + [neighbour])
+                )
+
+    return None, []
+
+
+# A* Search
+def astar(start, goal):
+
+    queue = [(h[start], 0, start, [start])]
+    best_cost = {start: 0}
+
+    while queue:
+
+        f, g, node, path = heapq.heappop(queue)
+
+        if g > best_cost[node]:
+            continue
+
+        if node == goal:
+            return g, path
+
+        for neighbour, weight in graph[node]:
+
+            new_g = g + weight
+
+            if new_g < best_cost.get(neighbour, float('inf')):
+
+                best_cost[neighbour] = new_g
+                new_f = new_g + h[neighbour]
+
+                heapq.heappush(
+                    queue,
+                    (new_f,
+                     new_g,
+                     neighbour,
+                     path + [neighbour])
+                )
+
+    return None, []
+
+
+cost, path = greedy('A', 'D')
+print("Greedy Path:", " -> ".join(path))
+print("Greedy Cost:", cost)
+
+cost, path = astar('A', 'D')
+print("A* Path:", " -> ".join(path))
+print("A* Cost:", cost)
+
+
 Practical 5: Hill Climbing Algorithm
 Aim: To implement Hill Climbing for solving an optimization problem such as 8-Queens or 8-Puzzle.
 Algorithm
@@ -131,6 +338,87 @@ Algorithm
 11. Display the final solution or local optimum.
 12. Stop.
 For 8-Queens: The heuristic can be the number of pairs of queens attacking each other. The goal is to minimize conflicts to zero.
+
+import random
+
+N = 8
+
+# Calculate attacking queen pairs
+def conflicts(board):
+
+    count = 0
+
+    for i in range(N):
+        for j in range(i + 1, N):
+
+            if board[i] == board[j]:
+                count += 1
+
+            elif abs(board[i] - board[j]) == abs(i - j):
+                count += 1
+
+    return count
+
+
+# Hill Climbing
+def hill_climbing():
+
+    while True:
+
+        board = [random.randrange(N) for _ in range(N)]
+
+        while True:
+
+            current_cost = conflicts(board)
+
+            if current_cost == 0:
+                return board
+
+            best_board = board[:]
+            best_cost = current_cost
+
+            for col in range(N):
+
+                for row in range(N):
+
+                    neighbour = board[:]
+                    neighbour[col] = row
+
+                    cost = conflicts(neighbour)
+
+                    if cost < best_cost:
+                        best_board = neighbour
+                        best_cost = cost
+
+            # Local minimum: restart
+            if best_cost >= current_cost:
+                break
+
+            board = best_board
+
+
+# Display chessboard
+def display(board):
+
+    for row in range(N):
+
+        for col in range(N):
+
+            if board[col] == row:
+                print("Q", end=" ")
+
+            else:
+                print(".", end=" ")
+
+        print()
+
+
+solution = hill_climbing()
+
+print("8 Queens Solution:")
+display(solution)
+
+print("Total Conflicts:", conflicts(solution))
 
 
 Practical 6: Constraint Satisfaction Problem (CSP) Using Backtracking
@@ -154,6 +442,71 @@ Example – Map Colouring:
 - Domain: Red, Green, Blue
 - Constraint: Adjacent regions must have different colours.
 
+regions = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V', 'T']
+
+colours = ['Red', 'Green', 'Blue']
+
+neighbours = {
+    'WA': ['NT', 'SA'],
+    'NT': ['WA', 'SA', 'Q'],
+    'SA': ['WA', 'NT', 'Q', 'NSW', 'V'],
+    'Q': ['NT', 'SA', 'NSW'],
+    'NSW': ['Q', 'SA', 'V'],
+    'V': ['SA', 'NSW'],
+    'T': []
+}
+
+
+# Check whether colour is valid
+def is_valid(region, colour, assignment):
+
+    for neighbour in neighbours[region]:
+
+        if assignment.get(neighbour) == colour:
+            return False
+
+    return True
+
+
+# Backtracking algorithm
+def backtrack(assignment):
+
+    if len(assignment) == len(regions):
+        return assignment
+
+    region = next(
+        r for r in regions if r not in assignment
+    )
+
+    for colour in colours:
+
+        if is_valid(region, colour, assignment):
+
+            assignment[region] = colour
+
+            result = backtrack(assignment)
+
+            if result is not None:
+                return result
+
+            # Backtrack
+            del assignment[region]
+
+    return None
+
+
+solution = backtrack({})
+
+if solution:
+
+    print("Map Colouring Solution:")
+
+    for region, colour in solution.items():
+        print(region, ":", colour)
+
+else:
+    print("No solution exists.")
+    
 Practical 7: AI-Based SRS / User Story / Documentation Generator
 Aim: To develop a Python application using an AI API that generates SRS documents, user stories or software documentation.
 Algorithm
